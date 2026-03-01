@@ -1,268 +1,282 @@
 # Component Documentation
 
-## Authentication Components
+## Overview
 
-### AuthContext
-**Location:** `src/contexts/AuthContext.js`
+This React shopping cart application is built with a modular component architecture using React Context for state management and Tailwind CSS for styling.
 
-React Context provider that manages authentication state throughout the application.
+## Component Hierarchy
 
-#### Props
-None (Provider component)
-
-#### Context Value
-```javascript
-{
-  user: Object | null,           // Current user data
-  isAuthenticated: boolean,      // Authentication status
-  loading: boolean,              // Loading state
-  login: (email, password) => Promise,     // Login function
-  register: (userData) => Promise,         // Register function
-  logout: () => void,            // Logout function
-}
+```
+App
+├── Header
+│   └── Cart Badge
+├── ProductGrid
+│   └── ProductCard (multiple)
+└── ShoppingCart
+    ├── CartItem (multiple)
+    └── EmptyCart
 ```
 
-#### Usage
-```jsx
-import { useAuth } from '../contexts/AuthContext';
+## Core Components
 
-function MyComponent() {
-  const { user, isAuthenticated, login, logout } = useAuth();
-  
-  if (!isAuthenticated) {
-    return <div>Please log in</div>;
-  }
-  
-  return (
-    <div>
-      <h1>Welcome, {user.firstName}!</h1>
-      <button onClick={logout}>Logout</button>
-    </div>
-  );
-}
-```
+### App.js
+Main application component that manages view state and provides routing between product grid and cart views.
 
-### LoginForm
-**Location:** `src/components/auth/LoginForm.js`
+**Props:** None
 
-Complete login form with validation and error handling.
+**State:**
+- `currentView`: String ('products' | 'cart')
 
-#### Props
-None
+**Key Features:**
+- View switching between products and cart
+- Gradient background with glassmorphism effects
+- Responsive layout
 
-#### Features
-- Email and password validation
-- Loading states during submission
-- Error message display
+### Header.js
+Navigation header with cart badge and view switching functionality.
+
+**Props:**
+- `currentView`: String - Current active view
+- `onViewChange`: Function - Callback for view changes
+
+**Features:**
+- Animated cart badge with item count
+- Smooth view transitions
 - Responsive design
-- Accessibility support
+- Glassmorphism styling
 
-#### Usage
+**Usage:**
 ```jsx
-import LoginForm from '../components/auth/LoginForm';
-
-function LoginPage() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <LoginForm />
-    </div>
-  );
-}
+<Header 
+  currentView={currentView} 
+  onViewChange={setCurrentView} 
+/>
 ```
 
-### RegisterForm
-**Location:** `src/components/auth/RegisterForm.js`
+### ProductGrid.js
+Container component that displays all available products in a responsive grid layout.
 
-User registration form with comprehensive validation.
+**Props:** None
 
-#### Props
-None
+**Features:**
+- Responsive grid (1-4 columns based on screen size)
+- Imports products from data/products.js
+- Maps over products to render ProductCard components
 
-#### Features
-- Multi-field validation (firstName, lastName, email, password, confirmPassword)
-- Real-time validation feedback
-- Password strength requirements
-- Loading states
-- Error handling
+### ProductCard.js
+Individual product display card with add to cart functionality.
 
-#### Validation Rules
-- First Name: Required, 2+ characters
-- Last Name: Required, 2+ characters  
-- Email: Valid email format, required
-- Password: 6+ characters, required
-- Confirm Password: Must match password
+**Props:**
+- `product`: Object - Product data (id, name, price, image, description)
 
-#### Usage
+**Features:**
+- Product image with hover effects
+- Price formatting
+- Add to cart button with loading states
+- Glassmorphism card design
+- Responsive layout
+
+**Usage:**
 ```jsx
-import RegisterForm from '../components/auth/RegisterForm';
-
-function RegisterPage() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <RegisterForm />
-    </div>
-  );
-}
+<ProductCard product={productData} />
 ```
 
-### ProtectedRoute
-**Location:** `src/components/auth/ProtectedRoute.js`
+### ShoppingCart.js
+Main cart interface displaying cart items, totals, and action buttons.
 
-Wrapper component that protects routes requiring authentication.
+**Props:** None
 
-#### Props
-```javascript
-{
-  children: ReactNode,    // Components to render if authenticated
-}
-```
+**Features:**
+- Cart items list rendering
+- Subtotal calculation and display
+- Continue Shopping button
+- Clear Cart functionality
+- Checkout button (placeholder)
+- Empty cart state handling
+- Responsive design
 
-#### Behavior
-- Shows loading spinner while checking authentication
-- Redirects to `/login` if not authenticated
-- Preserves intended destination URL
-- Renders children if authenticated
+**State Management:**
+Uses CartContext for all cart operations.
 
-#### Usage
+### CartItem.js
+Individual cart item component with quantity controls and remove functionality.
+
+**Props:**
+- `item`: Object - Cart item with quantity
+
+**Features:**
+- Product information display
+- Quantity increment/decrement buttons
+- Remove item button
+- Price calculations (item total)
+- Smooth animations
+- Input validation for quantity changes
+
+**Usage:**
 ```jsx
-import ProtectedRoute from '../components/auth/ProtectedRoute';
-import Dashboard from '../pages/Dashboard';
-
-function App() {
-  return (
-    <Routes>
-      <Route path="/dashboard" element={
-        <ProtectedRoute>
-          <Dashboard />
-        </ProtectedRoute>
-      } />
-    </Routes>
-  );
-}
+<CartItem item={cartItemData} />
 ```
 
-## Common Components
+### EmptyCart.js
+Empty state component displayed when cart has no items.
 
-### LoadingSpinner
-**Location:** `src/components/common/LoadingSpinner.js`
+**Props:**
+- `onContinueShopping`: Function - Callback to switch to products view
 
-Reusable loading spinner component.
+**Features:**
+- Empty state illustration
+- Continue Shopping call-to-action
+- Encouraging messaging
+- Consistent styling with app theme
 
-#### Props
-```javascript
-{
-  size?: 'sm' | 'md' | 'lg',    // Size variant (default: 'md')
-  className?: string,           // Additional CSS classes
-}
-```
-
-#### Usage
+**Usage:**
 ```jsx
-import LoadingSpinner from '../components/common/LoadingSpinner';
-
-function MyComponent() {
-  const [loading, setLoading] = useState(true);
-  
-  if (loading) {
-    return <LoadingSpinner size="lg" />;
-  }
-  
-  return <div>Content loaded!</div>;
-}
+<EmptyCart onContinueShopping={() => setCurrentView('products')} />
 ```
 
-## Layout Components
+## Custom Hooks
 
-### Header
-**Location:** `src/components/layout/Header.js`
+### useLocalStorage.js
+Custom hook for localStorage persistence with error handling.
 
-Navigation header with user authentication controls.
+**Parameters:**
+- `key`: String - localStorage key
+- `initialValue`: Any - Default value if no stored value exists
 
-#### Props
-None
+**Returns:**
+- `[storedValue, setValue]`: Array - Current value and setter function
 
-#### Features
-- Responsive navigation menu
-- User dropdown with profile info
-- Logout functionality
-- Mobile hamburger menu
-- Authentication-aware rendering
+**Features:**
+- Automatic JSON serialization/deserialization
+- Error handling for localStorage unavailability
+- SSR compatibility
+- Type preservation
 
-#### Usage
+**Usage:**
 ```jsx
-import Header from '../components/layout/Header';
+const [cartItems, setCartItems] = useLocalStorage('shopping-cart', []);
+```
 
-function Layout({ children }) {
-  return (
-    <div>
-      <Header />
-      <main>{children}</main>
-    </div>
-  );
-}
+## Context Providers
+
+### CartContext.js
+Global state management for cart functionality using React Context and useReducer.
+
+**Provides:**
+- `cartItems`: Array - Current cart items
+- `addItem(item)`: Function - Add item to cart
+- `removeItem(id)`: Function - Remove item from cart
+- `updateQuantity(id, quantity)`: Function - Update item quantity
+- `clearCart()`: Function - Clear all items
+- `getCartTotal()`: Function - Calculate total price
+- `getCartItemsCount()`: Function - Get total item count
+
+**Usage:**
+```jsx
+// Wrap app with provider
+<CartProvider>
+  <App />
+</CartProvider>
+
+// Use in components
+const { cartItems, addItem } = useCart();
 ```
 
 ## Styling System
 
-### CSS Classes
-All components use Tailwind CSS with custom utility classes defined in `src/index.css`:
+### Tailwind CSS Classes
+The application uses a consistent design system with:
 
-#### Button Classes
+**Colors:**
+- Primary: Blue gradients (`from-blue-600 to-purple-600`)
+- Secondary: Gray scales (`gray-100` to `gray-900`)
+- Accent: Green for success states (`green-600`)
+- Danger: Red for remove actions (`red-600`)
+
+**Effects:**
+- Glassmorphism: `backdrop-blur-sm bg-white/10`
+- Shadows: `shadow-lg`, `shadow-xl`
+- Gradients: `bg-gradient-to-r`
+- Transitions: `transition-all duration-300`
+
+**Responsive Breakpoints:**
+- `sm:` - 640px and up
+- `md:` - 768px and up
+- `lg:` - 1024px and up
+- `xl:` - 1280px and up
+
+### Custom CSS Classes
+Additional styles defined in `src/index.css`:
+
 ```css
-.btn-primary    /* Primary blue button */
-.btn-secondary  /* Secondary gray button */
-.btn-outline    /* Outlined button variant */
+.glass-card {
+  @apply backdrop-blur-sm bg-white/10 border border-white/20;
+}
+
+.btn-primary {
+  @apply bg-gradient-to-r from-blue-600 to-purple-600 text-white;
+}
+
+.btn-secondary {
+  @apply bg-white/20 backdrop-blur-sm border border-white/30;
+}
 ```
 
-#### Form Classes
-```css
-.form-input     /* Standard input styling */
-.form-label     /* Form label styling */
-.form-error     /* Error message styling */
+## Component Props Interface
+
+### Product Object
+```typescript
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  image: string;
+  description: string;
+}
 ```
 
-#### Card Classes
-```css
-.card          /* Standard card container */
-.card-header   /* Card header section */
-.card-body     /* Card body content */
+### Cart Item Object
+```typescript
+interface CartItem extends Product {
+  quantity: number;
+}
 ```
 
-### Color Palette
-- **Primary**: Blue shades (blue-600, blue-700, blue-800)
-- **Secondary**: Gray shades (gray-100 to gray-900)
-- **Success**: Green-600
-- **Error**: Red-600
-- **Warning**: Yellow-600
+## Testing Components
 
-### Responsive Breakpoints
-- **sm**: 640px and up
-- **md**: 768px and up  
-- **lg**: 1024px and up
-- **xl**: 1280px and up
-
-## Testing
-
-### AuthContext Tests
-**Location:** `src/contexts/__tests__/AuthContext.test.js`
-
-Comprehensive test suite covering:
-- Authentication state management
-- Login/register functionality
-- Token storage and retrieval
+All components include comprehensive unit tests covering:
+- Rendering with different props
+- User interactions (clicks, input changes)
+- State changes and side effects
 - Error handling
-- Loading states
+- Accessibility features
 
-#### Running Tests
-```bash
-npm test
-```
+**Test Files:**
+- `__tests__/CartContext.test.js`
+- `__tests__/CartItem.test.js`
+- `__tests__/ShoppingCart.test.js`
+- `__tests__/useLocalStorage.test.js`
 
-#### Test Coverage
-- ✅ Initial state
-- ✅ Successful login
-- ✅ Failed login
-- ✅ User registration
-- ✅ Token persistence
-- ✅ Logout functionality
-- ✅ Auto-login on app start
+## Performance Considerations
+
+### Optimization Techniques Used:
+1. **React.memo**: Prevent unnecessary re-renders
+2. **useCallback**: Memoize event handlers
+3. **Efficient state updates**: Using useReducer for complex state
+4. **Lazy loading**: Images load on demand
+5. **Minimal re-renders**: Optimized context structure
+
+### Bundle Size Optimizations:
+- Tree-shaking with ES6 modules
+- Tailwind CSS purging unused styles
+- Optimized images from Unsplash
+- Minimal external dependencies
+
+## Accessibility Features
+
+- Semantic HTML elements
+- ARIA labels and roles
+- Keyboard navigation support
+- Screen reader compatibility
+- Color contrast compliance
+- Focus management
