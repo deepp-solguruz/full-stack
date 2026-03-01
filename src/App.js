@@ -1,68 +1,51 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
-import Header from './components/layout/Header';
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-import LoginForm from './components/auth/LoginForm';
-import RegisterForm from './components/auth/RegisterForm';
-import ProtectedRoute from './components/auth/ProtectedRoute';
+import React, { useState } from 'react';
+import { CartProvider } from './context/CartContext';
+import Header from './components/Header';
+import ShoppingCart from './components/ShoppingCart';
+import ProductGrid from './components/ProductGrid';
+import { products } from './data/products';
 
 function App() {
+  const [currentView, setCurrentView] = useState('products');
+
+  const handleCartClick = () => {
+    setCurrentView('cart');
+  };
+
+  const handleHomeClick = () => {
+    setCurrentView('products');
+  };
+
+  const handleContinueShopping = () => {
+    setCurrentView('products');
+  };
+
   return (
-    <AuthProvider>
-      <Router>
-        <div className="App">
-          <Header />
-          <main>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<LoginForm />} />
-              <Route path="/register" element={<RegisterForm />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                      <h1 className="text-3xl font-bold text-gray-900">Profile</h1>
-                      <p className="mt-2 text-gray-600">Profile page coming soon...</p>
-                    </div>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/orders"
-                element={
-                  <ProtectedRoute>
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                      <h1 className="text-3xl font-bold text-gray-900">Orders</h1>
-                      <p className="mt-2 text-gray-600">Orders page coming soon...</p>
-                    </div>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/products"
-                element={
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <h1 className="text-3xl font-bold text-gray-900">Products</h1>
-                    <p className="mt-2 text-gray-600">Products page coming soon...</p>
-                  </div>
-                }
-              />
-            </Routes>
-          </main>
-        </div>
-      </Router>
-    </AuthProvider>
+    <CartProvider>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+        <Header 
+          onCartClick={handleCartClick}
+          onHomeClick={handleHomeClick}
+          currentView={currentView}
+        />
+        
+        <main className="py-8">
+          {currentView === 'cart' ? (
+            <ShoppingCart onContinueShopping={handleContinueShopping} />
+          ) : (
+            <ProductGrid products={products} />
+          )}
+        </main>
+        
+        <footer className="bg-gray-900 text-white py-8 mt-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p className="text-gray-400">
+              © 2024 ShopCart. Built with React and Tailwind CSS.
+            </p>
+          </div>
+        </footer>
+      </div>
+    </CartProvider>
   );
 }
 

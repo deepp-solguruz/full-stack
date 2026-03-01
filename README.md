@@ -1,262 +1,157 @@
-# React E-commerce App with Authentication
+# React Shopping Cart
 
-A modern React e-commerce application with complete user authentication system, built with React, React Router, and Tailwind CSS.
+A fully functional shopping cart application built with React and Tailwind CSS. Features include add/remove items, quantity controls, subtotal calculation, localStorage persistence, empty cart state, and comprehensive unit tests.
 
 ## Features
 
-- **User Authentication**
-  - User registration with form validation
-  - User login with JWT token storage
-  - Protected routes for authenticated users
-  - Automatic token refresh handling
-  - Logout functionality with token cleanup
+- ✅ Add/Remove items from cart
+- ✅ Quantity controls (increase/decrease)
+- ✅ Automatic subtotal calculation
+- ✅ Persistent cart state with localStorage
+- ✅ Empty cart state with "Continue Shopping" button
+- ✅ Modern Tailwind CSS design system
+- ✅ Comprehensive unit tests
+- ✅ Responsive design
+- ✅ Smooth animations and transitions
+- ✅ Glassmorphism effects
 
-- **UI/UX**
-  - Responsive design with Tailwind CSS
-  - Loading states and error handling
-  - Modern design system with consistent styling
-  - Mobile-friendly navigation
+## Getting Started
 
-- **Security**
-  - JWT token storage in localStorage
-  - Automatic token expiration handling
-  - Protected route components
-  - Form validation and error handling
+### Prerequisites
 
-## Tech Stack
+- Node.js (v14 or higher)
+- npm or yarn
 
-- **Frontend**: React 18, React Router DOM 6
-- **Styling**: Tailwind CSS 3
-- **HTTP Client**: Axios
-- **State Management**: React Context API
-- **Authentication**: JWT tokens
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd react-shopping-cart
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Start the development server:
+```bash
+npm start
+```
+
+4. Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+
+## Available Scripts
+
+- `npm start` - Runs the app in development mode
+- `npm test` - Launches the test runner in interactive watch mode
+- `npm run build` - Builds the app for production
+- `npm run eject` - Ejects from Create React App (one-way operation)
+
+## Testing
+
+Run all tests:
+```bash
+npm test
+```
+
+Run tests with coverage:
+```bash
+npm test -- --coverage --watchAll=false
+```
+
+Run specific test file:
+```bash
+npm test CartContext.test.js
+```
+
+### Test Coverage
+The project includes comprehensive unit tests covering:
+- Cart context functionality and state management
+- Component rendering and user interactions
+- LocalStorage persistence and error handling
+- Edge cases and error scenarios
+- Accessibility features
+
+Test files:
+- `src/__tests__/CartContext.test.js` - Cart state management
+- `src/__tests__/CartItem.test.js` - Cart item component
+- `src/__tests__/ShoppingCart.test.js` - Main cart component
+- `src/__tests__/useLocalStorage.test.js` - LocalStorage hook
 
 ## Project Structure
 
 ```
 src/
 ├── components/
-│   ├── auth/
-│   │   ├── LoginForm.js          # Login form component
-│   │   ├── RegisterForm.js       # Registration form component
-│   │   └── ProtectedRoute.js     # Route protection wrapper
-│   ├── common/
-│   │   └── LoadingSpinner.js     # Reusable loading component
-│   └── layout/
-│       └── Header.js             # Navigation header
-├── contexts/
-│   └── AuthContext.js            # Authentication context provider
-├── pages/
-│   ├── Home.js                   # Landing page
-│   └── Dashboard.js              # User dashboard
-├── services/
-│   └── authService.js            # API service for authentication
-├── App.js                        # Main app component with routing
-├── index.js                      # App entry point
-└── index.css                     # Global styles with Tailwind
+│   ├── CartItem.js          # Individual cart item component
+│   ├── EmptyCart.js         # Empty cart state component
+│   ├── Header.js            # Navigation header
+│   ├── ProductCard.js       # Product display card
+│   ├── ProductGrid.js       # Products grid layout
+│   └── ShoppingCart.js      # Main cart component
+├── context/
+│   └── CartContext.js       # Cart state management
+├── data/
+│   └── products.js          # Sample product data
+├── hooks/
+│   └── useLocalStorage.js   # localStorage custom hook
+├── __tests__/
+│   ├── CartContext.test.js
+│   ├── CartItem.test.js
+│   ├── ShoppingCart.test.js
+│   └── useLocalStorage.test.js
+├── App.js                   # Main app component
+├── index.js                 # App entry point
+└── index.css               # Global styles with Tailwind
 ```
 
-## Getting Started
+## Key Components
 
-### Prerequisites
-- Node.js 16+ and npm
-- Backend API server running on port 3001 (or configure different URL)
+### CartContext
+Manages global cart state using React Context and useReducer. Provides:
+- Add/remove items
+- Update quantities
+- Calculate totals
+- Persist to localStorage
 
-### Installation
+### ShoppingCart
+Main cart interface with:
+- Cart items list
+- Subtotal calculation
+- Action buttons (Continue Shopping, Clear Cart, Checkout)
+- Empty state handling
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd react-ecommerce-auth
-   ```
+### CartItem
+Individual cart item with:
+- Product information display
+- Quantity controls
+- Remove item functionality
+- Price calculations
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+## Testing
 
-3. **Set up environment variables**
-   Create a `.env` file in the root directory:
-   ```env
-   REACT_APP_API_URL=http://localhost:3001/api
-   ```
-
-4. **Start the development server**
-   ```bash
-   npm start
-   ```
-   The app will open at `http://localhost:3000`
-
-5. **Build for production**
-   ```bash
-   npm run build
-   ```
-
-6. **Run tests**
-   ```bash
-   npm test
-   ```
-
-## API Documentation
-
-The frontend expects a REST API backend with the following endpoints:
-
-### Authentication Endpoints
-
-#### POST `/api/auth/login`
-User login endpoint
-
-**Request Body:**
-```json
-{
-  "email": "user@example.com",
-  "password": "password123"
-}
-```
-
-**Response (200):**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "id": 1,
-    "firstName": "John",
-    "lastName": "Doe",
-    "email": "user@example.com"
-  }
-}
-```
-
-**cURL Example:**
+Run the test suite:
 ```bash
-curl -X POST http://localhost:3001/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"password123"}'
+npm test
 ```
 
-#### POST `/api/auth/register`
-User registration endpoint
+The project includes comprehensive unit tests for:
+- Cart context functionality
+- Component rendering and interactions
+- localStorage persistence
+- Edge cases and error handling
 
-**Request Body:**
-```json
-{
-  "firstName": "John",
-  "lastName": "Doe",
-  "email": "user@example.com",
-  "password": "password123",
-  "confirmPassword": "password123"
-}
-```
+## Design System
 
-**Response (201):**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "id": 1,
-    "firstName": "John",
-    "lastName": "Doe",
-    "email": "user@example.com"
-  }
-}
-```
-
-**cURL Example:**
-```bash
-curl -X POST http://localhost:3001/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "firstName":"John",
-    "lastName":"Doe",
-    "email":"user@example.com",
-    "password":"password123",
-    "confirmPassword":"password123"
-  }'
-```
-
-#### GET `/api/auth/me`
-Get current authenticated user data
-
-**Headers:**
-```
-Authorization: Bearer <jwt_token>
-```
-
-**Response (200):**
-```json
-{
-  "user": {
-    "id": 1,
-    "firstName": "John",
-    "lastName": "Doe",
-    "email": "user@example.com"
-  }
-}
-```
-
-**cURL Example:**
-```bash
-curl -X GET http://localhost:3001/api/auth/me \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-```
-
-### Error Responses
-
-All endpoints return errors in the following format:
-
-**Response (400/401/500):**
-```json
-{
-  "message": "Error description",
-  "errors": ["Detailed error messages"]
-}
-```
-
-## Authentication Flow
-
-1. User submits login/register form
-2. App sends credentials to API
-3. API returns JWT token and user data
-4. Token stored in localStorage
-5. User data stored in React context
-6. Protected routes check authentication status
-7. Token automatically included in API requests
-8. On logout, token is removed from localStorage
-
-## Styling System
-
-The app uses a custom Tailwind CSS design system with:
-
-- **Primary colors**: Blue palette for main actions
-- **Secondary colors**: Gray palette for text and backgrounds
-- **Component classes**: Reusable button, input, and form styles
-- **Responsive design**: Mobile-first approach
-
-## Components
-
-### AuthContext
-Provides authentication state and methods throughout the app:
-- `user`: Current user data
-- `isAuthenticated`: Authentication status
-- `loading`: Loading state
-- `login()`: Login method
-- `register()`: Registration method
-- `logout()`: Logout method
-
-### ProtectedRoute
-Wrapper component that:
-- Checks authentication status
-- Shows loading spinner while checking
-- Redirects to login if not authenticated
-- Preserves intended destination URL
-
-### Forms
-Both login and register forms include:
-- Real-time validation
-- Error display
-- Loading states
+Built with Tailwind CSS featuring:
+- Modern gradient backgrounds
+- Glassmorphism effects
+- Smooth animations and transitions
 - Responsive design
-- Accessibility features
+- Accessible color contrasts
+- Premium visual aesthetics
 
 ## Browser Support
 
@@ -267,4 +162,4 @@ Both login and register forms include:
 
 ## License
 
-MIT License
+This project is licensed under the MIT License.
